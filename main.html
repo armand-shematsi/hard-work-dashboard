@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hard Work & Employability — Live Dashboard</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap"
+        rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+    <style>
+        :root {
+            --bg: #f5f3ef;
+            --card: #ffffff;
+            --border: #e4e0d8;
+            --text: #1a1714;
+            --muted: #6b6560;
+            --light: #9e9890;
+            --c1: #2d5fa8;
+            --c2: #1d9e75;
+            --c3: #d4537e;
+            --c4: #7f77dd;
+            --c5: #e8a080;
+            --c6: #c0392b;
+            --accent: #2d5fa8;
+            --radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* HEADER */
+        .header {
+            background: var(--text);
+            color: #f5f3ef;
+            padding: 2rem 2.5rem 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -40px;
+            right: -60px;
+            width: 280px;
+            height: 280px;
+            border-radius: 50%;
+            background: rgba(45, 95, 168, .18);
+        }
+
+        .header-eyebrow {
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            color: #9e9890;
+            margin-bottom: .5rem;
+        }
+
+        .header-title {
+            font-family: 'DM Serif Display', serif;
+            font-size: clamp(1.5rem, 4vw, 2.1rem);
+            line-height: 1.15;
+            margin-bottom: .5rem;
+        }
+
+        .header-sub {
+            font-size: 13px;
+            color: #b0aa9f;
+            font-weight: 300;
+        }
+
+        .live-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(29, 158, 117, .18);
+            color: #1d9e75;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            padding: 4px 10px;
+            border-radius: 20px;
+            margin-top: .75rem;
+        }
+
+        .live-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #1d9e75;
+            animation: pulse 1.8s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: .3
+            }
+        }
+
+        /* LOADING */
+        #loading-screen {
+            position: fixed;
+            inset: 0;
+            background: var(--bg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            transition: opacity .4s;
+        }
+
+        .loader-ring {
+            width: 48px;
+            height: 48px;
+            border: 3px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 1rem;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .loader-text {
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        /* ERROR */
+        #error-bar {
+            display: none;
+            background: #fff3f3;
+            border: 1px solid #fca5a5;
+            color: #b91c1c;
+            padding: .75rem 1.5rem;
+            font-size: 13px;
+            text-align: center;
+        }
+
+        /* MAIN */
+        main {
+            padding: 1.5rem 2rem 3rem;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        /* KPI GRID */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 1.5rem;
+        }
+
+        .kpi {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1rem 1.1rem;
+        }
+
+        .kpi-label {
+            font-size: 11px;
+            color: var(--light);
+            text-transform: uppercase;
+            letter-spacing: .07em;
+            margin-bottom: 4px;
+        }
+
+        .kpi-value {
+            font-family: 'DM Serif Display', serif;
+            font-size: 2rem;
+            color: var(--text);
+            line-height: 1;
+        }
+
+        .kpi-sub {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        /* SECTION LABEL */
+        .sec-label {
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: var(--light);
+            margin: 1.5rem 0 .75rem;
+        }
+
+        /* CHARTS GRID */
+        .charts-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        .chart-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.1rem 1.2rem 1rem;
+        }
+
+        .chart-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .chart-sub {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 2px;
+            margin-bottom: .8rem;
+        }
+
+        .chart-wrap {
+            position: relative;
+            width: 100%;
+            height: 200px;
+        }
+
+        /* LEGEND */
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 8px;
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .legend span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .lsq {
+            width: 9px;
+            height: 9px;
+            border-radius: 2px;
+            flex-shrink: 0;
+        }
+
+        /* THEME BARS */
+        .theme-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 9px;
+        }
+
+        .theme-name {
+            font-size: 11px;
+            color: var(--muted);
+            width: 120px;
+            flex-shrink: 0;
+            text-align: right;
+        }
+
+        .bar-track {
+            flex: 1;
+            background: var(--bg);
+            border-radius: 6px;
+            height: 22px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 8px;
+            transition: width .8s ease;
+        }
+
+        .bar-val {
+            font-size: 11px;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        /* ITEM DRILL-DOWN */
+        .full-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.1rem 1.2rem;
+            margin-bottom: 14px;
+        }
+
+        .tab-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: .8rem;
+        }
+
+        .tab-btn {
+            font-size: 11px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+            font-family: 'DM Sans', sans-serif;
+            transition: all .15s;
+        }
+
+        .tab-btn.active {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+
+        .item-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 7px;
+        }
+
+        .item-label {
+            font-size: 11px;
+            color: var(--muted);
+            width: 200px;
+            flex-shrink: 0;
+        }
+
+        .item-track {
+            flex: 1;
+            background: var(--bg);
+            border-radius: 4px;
+            height: 14px;
+            overflow: hidden;
+        }
+
+        .item-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width .6s ease;
+        }
+
+        .item-score {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text);
+            width: 30px;
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        /* LAST UPDATED */
+        .footer-bar {
+            text-align: center;
+            font-size: 11px;
+            color: var(--light);
+            margin-top: 2rem;
+        }
+
+        @media (max-width: 700px) {
+            main {
+                padding: 1rem 1rem 2rem;
+            }
+
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .charts-2 {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                padding: 1.5rem 1.2rem 1.2rem;
+            }
+        }
+
+        /* FILTERS */
+        .filter-bar {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 0.8rem 1.2rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.2rem;
+            align-items: center;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .filter-label {
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--light);
+            letter-spacing: .05em;
+        }
+
+        .filter-select {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-family: inherit;
+            font-size: 12px;
+            color: var(--text);
+            min-width: 140px;
+            outline: none;
+            cursor: pointer;
+            border: 1px solid var(--border);
+        }
+
+        .filter-select:focus {
+            border-color: var(--accent);
+        }
+
+        /* INSIGHTS */
+        .insight-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 14px;
+        }
+
+        .insight-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.2rem;
+            position: relative;
+        }
+
+        .insight-tag {
+            display: inline-block;
+            font-size: 9px;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 2px 8px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            letter-spacing: .03em;
+        }
+
+        .tag-skill {
+            background: rgba(45, 95, 168, 0.1);
+            color: var(--c1);
+        }
+
+        .tag-motive {
+            background: rgba(29, 158, 117, 0.1);
+            color: var(--c2);
+        }
+
+        .tag-challenge {
+            background: rgba(192, 57, 43, 0.1);
+            color: var(--c6);
+        }
+
+        .insight-text {
+            font-size: 13px;
+            line-height: 1.6;
+            color: var(--text);
+            font-style: italic;
+        }
+
+        .insight-meta {
+            margin-top: 10px;
+            font-size: 11px;
+            color: var(--light);
+            display: block;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--muted);
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all .2s;
+        }
+
+        .tab-btn.active {
+            background: var(--accent);
+            color: white;
+        }
+
+        .tab-row {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 1rem;
+            background: var(--bg);
+            padding: 4px;
+            border-radius: 8px;
+            width: fit-content;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="loading-screen">
+        <div class="loader-ring"></div>
+        <div class="loader-text">Loading live data from Google Sheets…</div>
+    </div>
+
+    <div id="error-bar">⚠ Could not load live data. Showing last known values. Check your internet connection or the
+        sheet's publish settings.</div>
+
+    <header class="header">
+        <div class="header-eyebrow">BSSE 2026 · Kampala, Uganda</div>
+        <h1 class="header-title">Factors Influencing Hard Work<br>&amp; Employability Among Working Adults</h1>
+        <div class="header-sub">Likert-scale survey analysis · Google Forms data</div>
+        <div class="live-badge"><span class="live-dot"></span> Live data</div>
+    </header>
+
+    <main>
+        <div class="filter-bar">
+            <div class="filter-group">
+                <label class="filter-label">Gender</label>
+                <select class="filter-select" id="filter-gender">
+                    <option value="all">All Genders</option>
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label class="filter-label">Sector</label>
+                <select class="filter-select" id="filter-sector">
+                    <option value="all">All Sectors</option>
+                    <option value="formal">Formal</option>
+                    <option value="informal">Informal</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label class="filter-label">Education</label>
+                <select class="filter-select" id="filter-edu">
+                    <option value="all">All Levels</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="sec-label">Overview</div>
+        <div class="kpi-grid">
+            <div class="kpi">
+                <div class="kpi-label">Total respondents</div>
+                <div class="kpi-value" id="kpi-total">—</div>
+                <div class="kpi-sub">survey responses</div>
+            </div>
+            <div class="kpi">
+                <div class="kpi-label">Gender split</div>
+                <div class="kpi-value" id="kpi-gender">—</div>
+                <div class="kpi-sub" id="kpi-gender-sub">male · female</div>
+            </div>
+            <div class="kpi">
+                <div class="kpi-label">Employment sector</div>
+                <div class="kpi-value" id="kpi-sector">—</div>
+                <div class="kpi-sub" id="kpi-sector-sub">formal · informal</div>
+            </div>
+            <div class="kpi">
+                <div class="kpi-label">Top education</div>
+                <div class="kpi-value" id="kpi-edu">—</div>
+                <div class="kpi-sub" id="kpi-edu-sub">Bachelor's degree</div>
+            </div>
+        </div>
+
+        <div class="sec-label">Theme Scores</div>
+        <div class="charts-2">
+            <div class="chart-card">
+                <div class="chart-title">Average theme score (out of 5)</div>
+                <div class="chart-sub">Mean Likert score across all items per theme</div>
+                <div id="theme-bars"></div>
+            </div>
+            <div class="chart-card">
+                <div class="chart-title">Response distribution by theme</div>
+                <div class="chart-sub">% of all responses per agreement level</div>
+                <div class="legend">
+                    <span><span class="lsq" style="background:var(--c1)"></span>Strongly agree</span>
+                    <span><span class="lsq" style="background:#5fa8d3"></span>Agree</span>
+                    <span><span class="lsq" style="background:#b4b2a9"></span>Neutral</span>
+                    <span><span class="lsq" style="background:var(--c5)"></span>Disagree</span>
+                    <span><span class="lsq" style="background:var(--c6)"></span>Strongly disagree</span>
+                </div>
+                <div class="chart-wrap"><canvas id="stackedChart"></canvas></div>
+            </div>
+        </div>
+
+        <div class="charts-2">
+            <div class="chart-card">
+                <div class="chart-title">Scores by gender</div>
+                <div class="chart-sub">Average theme score — male vs female</div>
+                <div class="legend">
+                    <span><span class="lsq" style="background:var(--c1)"></span>Male</span>
+                    <span><span class="lsq" style="background:var(--c3)"></span>Female</span>
+                </div>
+                <div class="chart-wrap"><canvas id="genderChart"></canvas></div>
+            </div>
+            <div class="chart-card">
+                <div class="chart-title">Scores by age group</div>
+                <div class="chart-sub">Average theme score across age brackets</div>
+                <div class="legend">
+                    <span><span class="lsq" style="background:#5fa8d3"></span>Self-motivation</span>
+                    <span><span class="lsq" style="background:var(--c2)"></span>Family</span>
+                    <span><span class="lsq" style="background:var(--c5)"></span>Education</span>
+                    <span><span class="lsq" style="background:var(--c4)"></span>Workplace</span>
+                </div>
+                <div class="chart-wrap"><canvas id="ageChart"></canvas></div>
+            </div>
+        </div>
+
+        <div class="full-card">
+            <div class="chart-title">Education level distribution</div>
+            <div class="chart-sub" style="margin-bottom:.75rem">Respondents by highest level of education</div>
+            <div style="position:relative;width:100%;height:180px;"><canvas id="eduChart"></canvas></div>
+            <div class="legend" id="edu-legend" style="margin-top:8px;justify-content:center"></div>
+        </div>
+
+        <div class="full-card">
+            <div class="chart-title">Sector comparison — formal vs informal</div>
+            <div class="chart-sub" style="margin-bottom:.75rem">Average theme scores by employment sector</div>
+            <div class="legend">
+                <span><span class="lsq" style="background:var(--c1)"></span>Formal sector</span>
+                <span><span class="lsq" style="background:var(--c5)"></span>Informal sector</span>
+            </div>
+            <div class="chart-wrap"><canvas id="sectorChart"></canvas></div>
+        </div>
+
+        <div class="full-card">
+            <div class="chart-title">Item-level drill-down</div>
+            <div class="chart-sub" style="margin-bottom:.6rem">Average score per question item (1–5 scale)</div>
+            <div class="tab-row" id="tabRow"></div>
+            <div id="itemChart"></div>
+        </div>
+
+        <div class="footer-bar" id="last-updated"></div>
+
+        <div class="sec-label">Qualitative Insights</div>
+        <div class="insight-grid" id="insightGrid">
+            <!-- Dynamic content -->
+        </div>
+    </main>
+
+    <script>
+        // ─── CONFIG ──────────────────────────────────────────────────────────────────
+        const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS94hQpd7MoTTt4vkY14tEZ-VTVSfDgoR7dbF6_C9zjMx2TTVT3PAmb2ju8kMaPXB1fKBuMkJHaeomg/pub?gid=1277675510&single=true&output=csv";
+
+        const THEMES = ['Self-Motivation', 'Family & Social', 'Education', 'Workplace'];
+        const THEME_COLORS = ['#2d5fa8', '#1d9e75', '#e8a080', '#7f77dd'];
+
+        // Column name mapping (exact headers from your sheet)
+        const COLS = {
+            timestamp: 'Timestamp',
+            age: 'Age',
+            gender: 'Gender',
+            education: 'Level of Education',
+            sector: 'Employment Sector',
+            sm: [
+                'Please indicate your level of agreement [I am highly motivated to work hard]',
+                'Please indicate your level of agreement [I set personal goals for my work]',
+                'Please indicate your level of agreement [I am self-disciplined in my job]',
+                'Please indicate your level of agreement [I complete my tasks on time]',
+                'Please indicate your level of agreement [I remain productive even without supervision]',
+                'Please indicate your level of agreement [I keep working hard even when tasks are difficult]',
+            ],
+            fam: [
+                '[My family taught me the importance of hard work]',
+                '[My parents were hardworking]',
+                '[My friends influence my work behavior]',
+                '[I am surrounded by motivated people]',
+                '[My environment encourages responsibility]',
+            ],
+            edu: [
+                '[My education prepared me for the workplace]',
+                '[I gained practical skills from school]',
+                '[My education improved my communication skills]',
+                '[My education improved my problem-solving ability]',
+                '[Employers value my level of education]',
+            ],
+            work: [
+                '[My workplace motivates me to work hard]',
+                '[My supervisor supports me]',
+                '[I am fairly paid]',
+                '[There are opportunities for growth]',
+                '[My workplace has good conditions]',
+                '[Good performance is rewarded]',
+                '[My colleagues encourage productivity]',
+            ],
+            skills: 'What skills did you gain from your education?',
+            motivations: 'What motivates you to work hard?',
+            challenges: 'What challenges affect your productivity?'
+        };
+
+        const ITEM_LABELS = {
+            'Self-Motivation': ['Motivated to work hard', 'Sets personal goals', 'Self-disciplined', 'Completes tasks on time', 'Productive unsupervised', 'Persistent when difficult'],
+            'Family & Social': ['Family taught hard work', 'Parents were hardworking', 'Friends influence work', 'Surrounded by motivated people', 'Environment encourages responsibility'],
+            'Education': ['School prepared for workplace', 'Gained practical skills', 'Communication skills', 'Problem-solving ability', 'Employers value education'],
+            'Workplace': ['Workplace motivates', 'Supervisor support', 'Fair pay', 'Growth opportunities', 'Good conditions', 'Performance rewarded', 'Colleagues encourage']
+        };
+
+        // ─── LIKERT SCORING ───────────────────────────────────────────────────────────
+        function score(val) {
+            if (!val) return null;
+            const v = val.toString().trim().toLowerCase();
+            if (v === 'strongly agree') return 5;
+            if (v === 'agree') return 4;
+            if (v === 'neutral') return 3;
+            if (v === 'disagree') return 2;
+            if (v === 'strongly disagree') return 1;
+            return null;
+        }
+
+        function avg(arr) {
+            const v = arr.filter(x => x !== null);
+            return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0;
+        }
+
+        function themeScores(row, cols) {
+            return cols.map(c => score(row[c]));
+        }
+
+        // ─── CSV PARSER ───────────────────────────────────────────────────────────────
+        function parseCSV(text) {
+            const rows = [];
+            let row = [];
+            let cur = '';
+            let inQ = false;
+            for (let i = 0; i < text.length; i++) {
+                const c = text[i];
+                if (c === '"') {
+                    if (inQ && text[i + 1] === '"') { cur += '"'; i++; }
+                    else inQ = !inQ;
+                } else if (c === ',' && !inQ) {
+                    row.push(cur); cur = '';
+                } else if (c === '\n' && !inQ) {
+                    row.push(cur); rows.push(row); row = []; cur = '';
+                } else if (c !== '\r') {
+                    cur += c;
+                }
+            }
+            if (row.length || cur) { row.push(cur); rows.push(row); }
+
+            const headers = (rows[0] || []).map(h => h.trim());
+            return rows.slice(1).map(r => {
+                const obj = {};
+                headers.forEach((h, i) => { if (h) obj[h] = (r[i] || '').trim(); });
+                return obj;
+            });
+        }
+
+        // ─── COMPUTE STATS ────────────────────────────────────────────────────────────
+        function compute(rows) {
+            const total = rows.length;
+
+            // Gender
+            const males = rows.filter(r => r[COLS.gender]?.toLowerCase() === 'male').length;
+            const females = rows.filter(r => r[COLS.gender]?.toLowerCase() === 'female').length;
+
+            // Sector
+            const formal = rows.filter(r => r[COLS.sector]?.toLowerCase().includes('formal') && !r[COLS.sector]?.toLowerCase().includes('informal')).length;
+            const informal = rows.filter(r => r[COLS.sector]?.toLowerCase().includes('informal')).length;
+
+            // Education counts
+            const eduMap = {};
+            rows.forEach(r => {
+                const e = r[COLS.education]?.trim() || 'Unknown';
+                eduMap[e] = (eduMap[e] || 0) + 1;
+            });
+            const topEdu = Object.entries(eduMap).sort((a, b) => b[1] - a[1])[0];
+
+            // Theme averages per row
+            const themeCols = [COLS.sm, COLS.fam, COLS.edu, COLS.work];
+
+            function rowThemeAvg(row, cols) {
+                const scores = themeScores(row, cols).filter(x => x !== null);
+                return scores.length ? avg(scores) : null;
+            }
+
+            // Overall theme avgs
+            const themeAvgs = themeCols.map(cols => {
+                const all = rows.flatMap(r => themeScores(r, cols)).filter(x => x !== null);
+                return avg(all);
+            });
+
+            // Distribution per theme
+            const themeDist = themeCols.map(cols => {
+                const allScores = rows.flatMap(r => themeScores(r, cols)).filter(x => x !== null);
+                const n = allScores.length;
+                const cnt = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+                allScores.forEach(s => cnt[s]++);
+                return { SA: cnt[5] / n * 100, A: cnt[4] / n * 100, N: cnt[3] / n * 100, D: cnt[2] / n * 100, SD: cnt[1] / n * 100 };
+            });
+
+            // Gender breakdown by theme
+            const maleRows = rows.filter(r => r[COLS.gender]?.toLowerCase() === 'male');
+            const femaleRows = rows.filter(r => r[COLS.gender]?.toLowerCase() === 'female');
+            function genderTheme(subset) {
+                return themeCols.map(cols => {
+                    const all = subset.flatMap(r => themeScores(r, cols)).filter(x => x !== null);
+                    return avg(all);
+                });
+            }
+
+            // Age group breakdown
+            const ageBuckets = { '18-25': [], '26-35': [], '36-45': [], '46-60': [], '60+': [] };
+            rows.forEach(r => {
+                const a = parseFloat(r[COLS.age]);
+                if (isNaN(a)) return;
+                if (a <= 25) ageBuckets['18-25'].push(r);
+                else if (a <= 35) ageBuckets['26-35'].push(r);
+                else if (a <= 45) ageBuckets['36-45'].push(r);
+                else if (a <= 60) ageBuckets['46-60'].push(r);
+                else ageBuckets['60+'].push(r);
+            });
+
+            const ageGroups = Object.entries(ageBuckets).filter(([, v]) => v.length > 0).map(([k, v]) => ({
+                label: `${k} (n=${v.length})`,
+                scores: themeCols.map(cols => { const all = v.flatMap(r => themeScores(r, cols)).filter(x => x !== null); return avg(all); })
+            }));
+
+            // Sector breakdown
+            const formalRows = rows.filter(r => r[COLS.sector]?.toLowerCase().includes('formal') && !r[COLS.sector]?.toLowerCase().includes('informal'));
+            const informalRows = rows.filter(r => r[COLS.sector]?.toLowerCase().includes('informal'));
+
+            // Item scores
+            const itemScores = {};
+            [COLS.sm, COLS.fam, COLS.edu, COLS.work].forEach((cols, ti) => {
+                const theme = THEMES[ti];
+                itemScores[theme] = cols.map(col => {
+                    const vals = rows.map(r => score(r[col])).filter(x => x !== null);
+                    return avg(vals);
+                });
+            });
+
+            // Sample qualitative insights
+            const insights = [];
+            const textCols = [
+                { k: 'skills', tag: 'tag-skill', label: 'Skill' },
+                { k: 'motivations', tag: 'tag-motive', label: 'Motive' },
+                { k: 'challenges', tag: 'tag-challenge', label: 'Challenge' }
+            ];
+
+            textCols.forEach(tc => {
+                const vals = rows.filter(r => r[COLS[tc.k]] && r[COLS[tc.k]].length > 10).map(r => ({
+                    text: r[COLS[tc.k]],
+                    tag: tc.tag,
+                    label: tc.label,
+                    meta: `${r[COLS.gender] || ''}, ${r[COLS.age] || ''}`
+                }));
+                // Get 2 random ones per category
+                const shuffled = vals.sort(() => 0.5 - Math.random());
+                insights.push(...shuffled.slice(0, 3));
+            });
+
+            return {
+                total, males, females, formal, informal,
+                eduMap, topEdu, themeAvgs, themeDist,
+                maleScores: genderTheme(maleRows),
+                femaleScores: genderTheme(femaleRows),
+                ageGroups,
+                formalScores: genderTheme(formalRows),
+                informalScores: genderTheme(informalRows),
+                itemScores,
+                insights: insights.sort(() => 0.5 - Math.random())
+            };
+        }
+
+        // ─── RENDER ───────────────────────────────────────────────────────────────────
+        let charts = {};
+        function destroyAll() { Object.values(charts).forEach(c => c.destroy()); charts = {}; }
+
+        function render(stats) {
+            destroyAll();
+
+            // KPIs
+            document.getElementById('kpi-total').textContent = stats.total;
+            const mPct = Math.round(stats.males / stats.total * 100);
+            document.getElementById('kpi-gender').textContent = mPct + '% M';
+            document.getElementById('kpi-gender-sub').textContent = `${stats.males} male · ${stats.females} female`;
+            const fPct = Math.round(stats.formal / stats.total * 100);
+            document.getElementById('kpi-sector').textContent = fPct + '% F';
+            document.getElementById('kpi-sector-sub').textContent = `${stats.formal} formal · ${stats.informal} informal`;
+            const topPct = stats.topEdu ? Math.round(stats.topEdu[1] / stats.total * 100) + '%' : '—';
+            document.getElementById('kpi-edu').textContent = topPct;
+            document.getElementById('kpi-edu-sub').textContent = stats.topEdu?.[0] || '';
+
+            // Theme bars
+            const tb = document.getElementById('theme-bars');
+            tb.innerHTML = '';
+            stats.themeAvgs.forEach((v, i) => {
+                const pct = (v / 5 * 100).toFixed(1);
+                tb.innerHTML += `<div class="theme-row">
+      <div class="theme-name">${THEMES[i]}</div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${pct}%;background:${THEME_COLORS[i]}">
+          <span class="bar-val">${v.toFixed(2)}</span>
+        </div>
+      </div>
+    </div>`;
+            });
+
+            // Stacked chart
+            charts.stacked = new Chart(document.getElementById('stackedChart'), {
+                type: 'bar',
+                data: {
+                    labels: THEMES.map(t => t.replace(' & ', ' &\n')),
+                    datasets: [
+                        { label: 'Strongly agree', data: stats.themeDist.map(d => d.SA.toFixed(1)), backgroundColor: '#2d5fa8' },
+                        { label: 'Agree', data: stats.themeDist.map(d => d.A.toFixed(1)), backgroundColor: '#5fa8d3' },
+                        { label: 'Neutral', data: stats.themeDist.map(d => d.N.toFixed(1)), backgroundColor: '#b4b2a9' },
+                        { label: 'Disagree', data: stats.themeDist.map(d => d.D.toFixed(1)), backgroundColor: '#e8a080' },
+                        { label: 'Strongly disagree', data: stats.themeDist.map(d => d.SD.toFixed(1)), backgroundColor: '#c0392b' },
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+                    scales: {
+                        x: { stacked: true, grid: { display: false }, ticks: { font: { size: 9 } } },
+                        y: { stacked: true, max: 100, ticks: { callback: v => v + '%', font: { size: 10 } }, grid: { color: 'rgba(128,128,128,.08)' } }
+                    }
+                }
+            });
+
+            // Gender chart
+            charts.gender = new Chart(document.getElementById('genderChart'), {
+                type: 'bar',
+                data: {
+                    labels: THEMES, datasets: [
+                        { label: 'Male', data: stats.maleScores.map(v => v.toFixed(2)), backgroundColor: '#2d5fa8' },
+                        { label: 'Female', data: stats.femaleScores.map(v => v.toFixed(2)), backgroundColor: '#d4537e' },
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { font: { size: 9 } } },
+                        y: { min: 3.0, max: 5, ticks: { font: { size: 10 } }, grid: { color: 'rgba(128,128,128,.08)' } }
+                    }
+                }
+            });
+
+            // Age chart
+            const ageLabels = stats.ageGroups.map(g => g.label);
+            charts.age = new Chart(document.getElementById('ageChart'), {
+                type: 'line',
+                data: {
+                    labels: ageLabels, datasets: [
+                        { label: 'Self-motivation', data: stats.ageGroups.map(g => g.scores[0].toFixed(2)), borderColor: '#5fa8d3', backgroundColor: '#5fa8d320', tension: .3, pointRadius: 4 },
+                        { label: 'Family', data: stats.ageGroups.map(g => g.scores[1].toFixed(2)), borderColor: '#1d9e75', backgroundColor: '#1d9e7520', tension: .3, pointRadius: 4 },
+                        { label: 'Education', data: stats.ageGroups.map(g => g.scores[2].toFixed(2)), borderColor: '#e8a080', backgroundColor: '#e8a08020', tension: .3, pointRadius: 4, borderDash: [4, 3] },
+                        { label: 'Workplace', data: stats.ageGroups.map(g => g.scores[3].toFixed(2)), borderColor: '#7f77dd', backgroundColor: '#7f77dd20', tension: .3, pointRadius: 4, borderDash: [2, 2] },
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { font: { size: 9 } } },
+                        y: { min: 2.5, max: 5, ticks: { font: { size: 10 } }, grid: { color: 'rgba(128,128,128,.08)' } }
+                    }
+                }
+            });
+
+            // Education doughnut
+            const eduEntries = Object.entries(stats.eduMap).sort((a, b) => b[1] - a[1]);
+            const eduColors = ['#2d5fa8', '#5fa8d3', '#1d9e75', '#e8a080', '#7f77dd', '#d4537e', '#b4b2a9'];
+            charts.edu = new Chart(document.getElementById('eduChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: eduEntries.map(([k]) => k),
+                    datasets: [{ data: eduEntries.map(([, v]) => v), backgroundColor: eduColors, borderWidth: 2, borderColor: '#fff' }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { display: false } } }
+            });
+            const leg = document.getElementById('edu-legend');
+            leg.innerHTML = eduEntries.map(([k, v], i) => `<span><span class="lsq" style="background:${eduColors[i]}"></span>${k} ${Math.round(v / stats.total * 100)}%</span>`).join('');
+
+            // Sector chart
+            charts.sector = new Chart(document.getElementById('sectorChart'), {
+                type: 'bar',
+                data: {
+                    labels: THEMES, datasets: [
+                        { label: 'Formal', data: stats.formalScores.map(v => v.toFixed(2)), backgroundColor: '#2d5fa8' },
+                        { label: 'Informal', data: stats.informalScores.map(v => v.toFixed(2)), backgroundColor: '#e8a080' },
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { font: { size: 9 } } },
+                        y: { min: 3.0, max: 5, ticks: { font: { size: 10 } }, grid: { color: 'rgba(128,128,128,.08)' } }
+                    }
+                }
+            });
+
+            // Item drill-down tabs
+            const tabRow = document.getElementById('tabRow');
+            tabRow.innerHTML = '';
+            let activeTheme = THEMES[0];
+
+            function renderItems(theme) {
+                const el = document.getElementById('itemChart');
+                el.innerHTML = '';
+                const scores = stats.itemScores[theme];
+                const labels = ITEM_LABELS[theme];
+                const color = THEME_COLORS[THEMES.indexOf(theme)];
+                labels.forEach((lbl, i) => {
+                    const s = scores[i] || 0;
+                    el.innerHTML += `<div class="item-row">
+        <div class="item-label">${lbl}</div>
+        <div class="item-track"><div class="item-fill" style="width:${(s / 5 * 100).toFixed(1)}%;background:${color}"></div></div>
+        <div class="item-score">${s.toFixed(2)}</div>
+      </div>`;
+                });
+            }
+
+            THEMES.forEach(theme => {
+                const btn = document.createElement('button');
+                btn.className = 'tab-btn' + (theme === activeTheme ? ' active' : '');
+                btn.textContent = theme;
+                btn.onclick = () => {
+                    activeTheme = theme;
+                    tabRow.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    renderItems(theme);
+                };
+                tabRow.appendChild(btn);
+            });
+            renderItems(activeTheme);
+
+            // Insights
+            const ig = document.getElementById('insightGrid');
+            ig.innerHTML = stats.insights.map(ins => `
+                <div class="insight-card">
+                    <span class="insight-tag ${ins.tag}">${ins.label}</span>
+                    <p class="insight-text">"${ins.text}"</p>
+                    <span class="insight-meta">${ins.meta}</span>
+                </div>
+            `).join('');
+
+            // Footer
+            document.getElementById('last-updated').textContent =
+                'Last updated: ' + new Date().toLocaleString('en-UG', { dateStyle: 'medium', timeStyle: 'short' });
+        }
+
+        // ─── FETCH & INIT ─────────────────────────────────────────────────────────────
+        let allData = [];
+        function applyFilters() {
+            const gen = document.getElementById('filter-gender').value;
+            const sec = document.getElementById('filter-sector').value;
+            const edu = document.getElementById('filter-edu').value;
+
+            let filtered = allData;
+            if (gen !== 'all') filtered = filtered.filter(r => r[COLS.gender]?.toLowerCase() === gen);
+            if (sec !== 'all') filtered = filtered.filter(r => r[COLS.sector]?.toLowerCase().includes(sec));
+            if (edu !== 'all') filtered = filtered.filter(r => r[COLS.education] === edu);
+
+            if (filtered.length === 0) {
+                alert("No data matches these filters.");
+                return;
+            }
+            render(compute(filtered));
+        }
+
+        function setupFilters(rows) {
+            const eduSelect = document.getElementById('filter-edu');
+            const edus = [...new Set(rows.map(r => r[COLS.education]).filter(Boolean))].sort();
+            eduSelect.innerHTML = '<option value="all">All Levels</option>' + 
+                edus.map(e => `<option value="${e}">${e}</option>`).join('');
+            
+            ['filter-gender', 'filter-sector', 'filter-edu'].forEach(id => {
+                document.getElementById(id).onchange = applyFilters;
+            });
+        }
+
+        async function loadData() {
+            try {
+                const res = await fetch(SHEET_CSV_URL);
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const text = await res.text();
+                allData = parseCSV(text).filter(r => r[COLS.age] || r[COLS.gender]);
+                
+                setupFilters(allData);
+                render(compute(allData));
+                
+                document.getElementById('loading-screen').style.opacity = '0';
+                setTimeout(() => document.getElementById('loading-screen').style.display = 'none', 400);
+            } catch (e) {
+                console.error('Data load failed:', e);
+                document.getElementById('error-bar').style.display = 'block';
+                document.getElementById('loading-screen').style.display = 'none';
+            }
+        }
+
+        loadData();
+        setInterval(loadData, 5 * 60 * 1000);
+    </script>
+</body>
+
+</html>
